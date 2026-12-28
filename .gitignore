@@ -51,3 +51,4 @@ Thumbs.db
 # models/model_info.json
 *.md
 !docs/visual-assets/*.md
+/presentation-suite/

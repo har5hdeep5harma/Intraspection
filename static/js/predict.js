@@ -1,165 +1,224 @@
-let selectedModel = 'random_forest';
-
-// Initialize model selection
-document.addEventListener('DOMContentLoaded', function() {
-    const modelCards = document.querySelectorAll('.model-card');
-    
-    // Set first model as selected by default
-    if (modelCards.length > 0) {
-        modelCards[0].classList.add('selected');
-        selectedModel = modelCards[0].dataset.model;
-    }
-    
-    // Handle model card clicks
-    modelCards.forEach(card => {
-        card.addEventListener('click', function() {
-            modelCards.forEach(c => c.classList.remove('selected'));
-            this.classList.add('selected');
-            selectedModel = this.dataset.model;
-            document.getElementById('selectedModel').value = selectedModel;
-        });
+const form = document.querySelector("form");
+const steps = [...form.querySelectorAll("section")];
+const next = form.querySelector("[type=submit]");
+const prev = document.querySelector("#prev");
+const panel = document.querySelector(".paper");
+const results = document.querySelector("#results");
+const report = document.querySelector("#report");
+const error = form.querySelector("[role=alert]");
+const progress = form.querySelector("progress");
+const actions = {
+  predict: "Estimate score",
+  disparity: "Calculate disparity",
+  profiling: "View profile",
+};
+let index = 0;
+function updateSlider(input) {
+  const wrapper = input.closest(".slider");
+  wrapper.querySelector("output").value = input.value;
+  input.style.setProperty(
+    "--fill",
+    (100 * (input.value - input.min)) / (input.max - input.min) + "%",
+  );
+  if (input.name.startsWith("desired_")) {
+    const current = form.elements[input.name.replace("desired_", "current_")];
+    wrapper.querySelector("small").innerHTML =
+      "<span>1</span>Current rating · " + current.value + "<span>7</span>";
+  }
+}
+function show(i, focus = true) {
+  index = i;
+  form.hidden = false;
+  results.hidden = true;
+  steps.forEach((step, n) => (step.hidden = n !== i));
+  form.querySelector(".kicker").textContent =
+    "Step " + (i + 1) + " of " + steps.length;
+  progress.max = steps.length;
+  progress.value = i + 1;
+  error.textContent = "";
+  prev.hidden = !i;
+  next.textContent = i === steps.length - 1 ? actions[form.id] : "Continue →";
+  steps[i].querySelectorAll("[type=range]").forEach(updateSlider);
+  if (focus) focusPanel();
+}
+function focusPanel() {
+  panel.focus({ preventScroll: true });
+  panel.scrollIntoView({ block: "start" });
+}
+form.oninput = (e) => {
+  if (e.target.type === "range") updateSlider(e.target);
+};
+prev.onclick = () => show(index - 1);
+document.querySelector("#edit").onclick = () => show(0);
+document.querySelector("#reset").onclick = () => {
+  form.reset();
+  report.replaceChildren();
+  show(0);
+};
+show(0, false);
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  if (next.disabled) return;
+  if (index < steps.length - 1) return show(index + 1);
+  const data = Object.fromEntries(new FormData(form));
+  error.textContent = "";
+  next.disabled = prev.disabled = true;
+  steps[index].inert = true;
+  next.textContent = "Calculating…";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  try {
+    const response = await fetch(form.action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+      signal: controller.signal,
     });
-    
-    // Handle form submission
-    document.getElementById('predictionForm').addEventListener('submit', handlePrediction);
-});
-
-// Update range slider values
-function updateRangeValue(name, value) {
-    const valueSpan = document.getElementById(name + 'Value');
-    if (valueSpan) {
-        // Format value based on type
-        if (name === 'sleep' || name === 'activity') {
-            valueSpan.textContent = parseFloat(value).toFixed(1);
-        } else {
-            valueSpan.textContent = Math.round(value);
-        }
-    }
-}
-
-// Handle prediction form submission
-async function handlePrediction(e) {
-    e.preventDefault();
-    
-    // Hide results and show loading
-    document.getElementById('resultsSection').classList.add('hidden');
-    document.getElementById('loadingSpinner').classList.remove('hidden');
-    
-    // Scroll to loading spinner
-    document.getElementById('loadingSpinner').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    
-    // Collect form data
-    const formData = {
-        model: selectedModel,
-        age: document.getElementById('age').value,
-        gender: document.getElementById('gender').value,
-        occupation_encoded: document.getElementById('occupation').value,
-        sleep_hours: document.getElementById('sleep_hours').value,
-        physical_activity: document.getElementById('physical_activity').value,
-        caffeine_intake: document.getElementById('caffeine_intake').value,
-        alcohol_consumption: document.getElementById('alcohol_consumption').value,
-        smoking: document.getElementById('smoking').value,
-        family_history: document.getElementById('family_history').value,
-        stress_level: document.getElementById('stress_level').value,
-        heart_rate: document.getElementById('heart_rate').value,
-        breathing_rate: document.getElementById('breathing_rate').value,
-        sweating_level: document.getElementById('sweating_level').value,
-        dizziness: document.getElementById('dizziness').value,
-        medication: document.getElementById('medication').value,
-        therapy_sessions: document.getElementById('therapy_sessions').value,
-        recent_life_event: document.getElementById('recent_life_event').value,
-        diet_quality: document.getElementById('diet_quality').value
+    if (!response.ok) throw new Error(String(response.status));
+    const result = await response.json();
+    report.replaceChildren();
+    const render = {
+      predict: prediction,
+      profiling: profile,
+      disparity: disparity,
     };
-    
-    try {
-        const response = await fetch('/api/predict', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(formData)
-        });
-        
-        if (!response.ok) {
-            throw new Error('Prediction failed');
-        }
-        
-        const result = await response.json();
-        displayResults(result);
-        
-    } catch (error) {
-        console.error('Error:', error);
-        alert('An error occurred during prediction. Please check your inputs and try again.');
-    } finally {
-        document.getElementById('loadingSpinner').classList.add('hidden');
-    }
+    render[form.id](result);
+    results.hidden = false;
+    form.hidden = true;
+    focusPanel();
+  } catch (err) {
+    error.textContent =
+      err.message === "503"
+        ? "The prediction models are unavailable. Please try again later."
+        : "We couldn’t calculate this result. Your answers are still here. Check your connection and try again.";
+  } finally {
+    clearTimeout(timer);
+    next.disabled = prev.disabled = false;
+    steps[index].inert = false;
+    next.textContent = actions[form.id];
+  }
+};
+function add(tag, text, parent = report) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
 }
-
-// Display prediction results
-function displayResults(result) {
-    const resultsSection = document.getElementById('resultsSection');
-    const predictionValue = document.getElementById('predictionValue');
-    const categoryBadge = document.getElementById('categoryBadge');
-    const resultDescription = document.getElementById('resultDescription');
-    const modelUsed = document.getElementById('modelUsed');
-    const confidenceInfo = document.getElementById('confidenceInfo');
-    const confidenceValue = document.getElementById('confidenceValue');
-    
-    // Set prediction value
-    predictionValue.textContent = result.prediction;
-    
-    // Set category badge
-    categoryBadge.textContent = result.category + ' Anxiety';
-    categoryBadge.style.backgroundColor = result.color + '20';
-    categoryBadge.style.color = result.color;
-    categoryBadge.style.border = `2px solid ${result.color}`;
-    
-    // Set description based on category
-    let description = '';
-    if (result.category === 'Low') {
-        description = 'Your anxiety level is in the low range. This suggests relatively good management of social anxiety symptoms. Continue maintaining healthy lifestyle habits and coping strategies.';
-    } else if (result.category === 'Moderate') {
-        description = 'Your anxiety level is moderate. This indicates some challenges with social anxiety that may benefit from lifestyle adjustments, stress management techniques, or professional support.';
-    } else {
-        description = 'Your anxiety level is in the high range. This suggests significant social anxiety symptoms. Consider seeking professional support from a mental health provider for proper assessment and treatment options.';
-    }
-    resultDescription.textContent = description;
-    
-    // Set model used
-    const modelNames = {
-        'random_forest': 'Random Forest',
-        'xgboost': 'XGBoost',
-        'gradient_boosting': 'Gradient Boosting',
-        'svr': 'Support Vector Regression',
-        'neural_network': 'Neural Network'
-    };
-    modelUsed.textContent = modelNames[result.model_used] || result.model_used;
-    
-    // Set confidence if available
-    if (result.confidence) {
-        confidenceValue.textContent = result.confidence;
-        confidenceInfo.classList.remove('hidden');
-    } else {
-        confidenceInfo.classList.add('hidden');
-    }
-    
-    // Show results with animation
-    resultsSection.classList.remove('hidden');
-    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    
-    // Add pulse animation to prediction value
-    predictionValue.style.animation = 'none';
-    setTimeout(() => {
-        predictionValue.style.animation = 'pulse 0.5s ease-in-out';
-    }, 10);
+function list(title, items) {
+  if (!items.length) return;
+  add("h3", title);
+  const ul = add("ul", "");
+  items.forEach((item) => add("li", item, ul));
 }
-
-// Add pulse animation
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes pulse {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.05); }
-    }
-`;
-document.head.appendChild(style);
+function bar(label, value, percent) {
+  const row = add("div", label[0].toUpperCase() + label.slice(1));
+  row.className = "barlabel";
+  add("b", value, row);
+  const track = add("div", "");
+  track.className = "track";
+  add("div", "", track).style.width = percent + "%";
+}
+function prediction(r) {
+  add("h2", r.category + " range");
+  add("strong", r.prediction + " / 10");
+  const model = form.querySelector(":checked[type=radio]").nextElementSibling
+    .firstChild.textContent;
+  add("p", model + " estimate · trained on scores from 1 to 10");
+  if (r.confidence != null) add("p", "Model confidence " + r.confidence + "%");
+  add(
+    "p",
+    "The app labels scores up to 3 low, above 3 through 6 moderate, and above 6 high. It applies these thresholds before rounding.",
+  );
+  add(
+    "p",
+    "The score reflects patterns in the training data. It cannot determine whether you have anxiety.",
+  );
+}
+function disparity(r) {
+  add("h2", r.interpretation);
+  add("strong", r.disparity_coefficient + " points");
+  add(
+    "p",
+    "Average gap on a 1–7 scale. A negative gap means the current rating exceeds the desired rating.",
+  );
+  bar(
+    "Current average",
+    r.current_average + " / 7",
+    (100 * r.current_average) / 7,
+  );
+  bar(
+    "Desired average",
+    r.desired_average + " / 7",
+    (100 * r.desired_average) / 7,
+  );
+  list(
+    "Largest positive gaps",
+    r.top_areas.map(
+      (a) =>
+        a.name + " · " + a.current + " → " + a.desired + " (+" + a.gap + ")",
+    ),
+  );
+  list(
+    "At or above target",
+    r.strong_areas.map((a) => a.name + " · " + a.current + " → " + a.desired),
+  );
+  add("h3", "Gaps by area");
+  const table = add("table", "");
+  const head = table.insertRow();
+  for (const name of ["Area", "Now", "Goal", "Gap"]) add("th", name, head);
+  for (const input of form.querySelectorAll("[name^=current_]")) {
+    const row = table.insertRow();
+    const key = input.name.slice(8);
+    const gap =
+      r.individual_disparities[
+        key
+          .split("_")
+          .map((s) => s[0].toUpperCase() + s.slice(1))
+          .join(" ")
+      ];
+    add("th", input.labels[0].textContent, row);
+    add("td", input.value, row);
+    add("td", form.elements["desired_" + key].value, row);
+    add("td", gap > 0 ? "+" + gap : gap, row);
+  }
+  add("h3", "Reflection");
+  add("p", r.advice);
+}
+function profile(r) {
+  const top = r.dominant.profile;
+  const tied = r.dominant.score === r.secondary.score;
+  add("h2", tied ? "Shared top score" : top.name);
+  add(
+    "p",
+    "Each bar shows a share of all rating points. Each trait group has 20 ratings worth up to 9 points each.",
+  );
+  for (const group of [r.dominant, r.secondary, r.weakest])
+    bar(
+      group.type,
+      group.score + " pts · " + group.percentage + "%",
+      group.percentage,
+    );
+  add("h3", "Balance · " + r.balance_score + "%");
+  add(
+    "p",
+    "The closer your highest and lowest totals, the nearer this score is to 100%.",
+  );
+  if (tied)
+    add(
+      "p",
+      "The first tied group in survey order is shown below. It has no lead over the other top score.",
+    );
+  if (tied) add("h3", top.name);
+  add(
+    "p",
+    "In Sheldon’s framework, this pattern has the following interpretation.",
+  );
+  add("p", top.description);
+  list("Possible strengths", top.strengths);
+  list("Growth areas", top.weaknesses);
+  list("Ideas to explore", r.recommendations);
+  add("h3", "Communication and persuasion");
+  add("p", top.persuasion);
+  add("h3", "Stress management");
+  add("p", r.stress_management);
+}

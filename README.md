@@ -12,15 +12,7 @@
 
   
 
-![Python](https://img.shields.io/badge/Python-3.8+-blue?style=flat-square&logo=python)
-
-![Flask](https://img.shields.io/badge/Flask-3.0.0-black?style=flat-square&logo=flask)
-
-![Scikit-learn](https://img.shields.io/badge/Scikit--learn-1.3.2-orange?style=flat-square&logo=scikit-learn)
-
-![Status](https://img.shields.io/badge/Status-Production%20Ready-brightgreen?style=flat-square)
-
-  
+[Design, screenshots and verification](docs/visual-assets/README.md)
 
 </div>
 
@@ -33,63 +25,16 @@
 [Intraspection](https://intraspection.onrender.com/)
   
 
-## ✨ Features
+## Machine learning for anxiety prediction
 
-  
+- **Anxiety prediction** uses one of five regression models to estimate a score from 18 inputs. Review the model metrics and adjust the example values.
 
-### 🤖 **ML Anxiety Prediction**
+## Assessments
 
-- **5 Trained ML Models**: Random Forest, Linear Regression, SVR, XGBoost, Ridge Regression
+- **Disparity calculator** compares current and desired ratings in 14 areas. Results include signed differences, mean scores and areas to consider.
+- **Psychological profiling** groups 60 ratings into three temperament patterns according to W. H. Sheldon’s historical framework. Trait links open a Google search.
 
-- **Best Model**: Random Forest (77.64% R², 0.92 MAE)
-
-- **18 Input Features**: Demographics, lifestyle, health indicators, mental health history
-
-- **Real-time Predictions**: Instant anxiety level assessment (1-10 scale)
-
-- **Model Selection**: Choose your preferred algorithm
-
-- **Detailed Metrics**: Accuracy, MAE, and CV Score displayed for each model
-
-  
-
-### 📊 **Disparity Level Calculator**
-
-- **Two-Phase Assessment**:
-
-      - Phase 1: Rate your current mental state across 15 dimensions
-
-      - Phase 2: Rate your desired mental state across the same dimensions
-
-- **15 Key Dimensions**: Sleep quality, social connections, stress levels, self-esteem, etc.
-
-- **Disparity Score**: Calculates the gap between current and desired states
-
-- **Visual Feedback**: Clear categorization (Low, Moderate, High, Very High disparity)
-
-- **Actionable Insights**: Recommendations based on your disparity level
-
-  
-
-### 👤 **Psychological Profiling**
-
-- **60 Personality Traits**: Based on W.H. Sheldon's psychological framework
-
-- **20 Trait Sets**: 3 traits per set with slider-based assessment
-
-- **Balance Scoring**: Calculates overall personality balance
-
-- **Info Buttons**: Click ℹ️ to learn more about each trait via Google search
-
-- **Comprehensive Analysis**: Detailed interpretation of your personality profile
-
-- **Interactive Sliders**: Smooth, responsive trait rating system
-
-  
-
----
-
-  
+These exercises are intended for education and self-reflection. They cannot diagnose a condition.
 
 ## 🚀 Quick Start
 
@@ -97,7 +42,7 @@
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.12 recommended for the bundled models
 
 - pip (Python package manager)
 
@@ -122,13 +67,15 @@ cd Intraspection
 
 ```bash
 
-pip install -r requirements.txt
+python -m venv venv
+# Activate with venv\Scripts\Activate.ps1 on Windows or source venv/bin/activate on Unix
+python -m pip install -r requirements.txt
 
 ```
 
   
 
-**3. Train the ML Models** *(First time only)*
+**3. Train the ML Models** *(Optional, overwrites the bundled models and metrics)*
 
 ```bash
 
@@ -136,7 +83,7 @@ python train_models.py
 
 ```
 
-*Training takes 2-5 minutes. Models are saved to the `models/` directory.*
+The trained files are already included.
 
   
 
@@ -176,32 +123,18 @@ Intraspection/
 ├── train_models.py            
 ├── requirements.txt           
 ├── Procfile                    
-├── DEPLOYMENT.md               
 ├── README.md                   
 ├── .gitignore                 
 │
 ├── data/
 │   └── anxiety_dataset.csv     
 │
-├── models/
-│   ├── model_info.json         
-│   ├── random_forest_model.pkl 
-│   ├── linear_regression_model.pkl
-│   ├── svr_model.pkl
-│   ├── xgboost_model.pkl
-│   └── ridge_model.pkl
-│
-├── static/
-│   ├── css/
-│   │   └── style.css           
-│   └── js/
-│       └── predict.js         
-│
-└── templates/
-    ├── index.html             
-    ├── predict.html            
-    ├── disparity.html          
-    └── profiling.html          
+├── models/           # Five trained regressors and model_info.json
+├── static/           # CSS, JavaScript, fonts and artwork
+├── templates/        # Shared layout, home and three assessments
+├── docs/visual-assets/
+└── tests/browser.py
+
 
 ```
 
@@ -217,103 +150,25 @@ Intraspection/
 
 ### Backend
 
-- **Flask 3.0.0** - Web framework
-
-- **Scikit-learn 1.3.2** - Machine learning library
-
-- **XGBoost 2.0.3** - Gradient boosting models
-
-- **Pandas 2.1.4** - Data manipulation
-
-- **NumPy 1.26.2** - Numerical computing
-
-  
+Flask serves three JSON endpoints. The saved models use scikit-learn 1.7.2 and XGBoost 3.0.5. See requirements.txt for runtime dependencies.
 
 ### Frontend
 
-- **HTML5** - Structure
+Flask serves Jinja templates, CSS, JavaScript, original SVGs and local Newsreader and DM Sans fonts. Canvas 2D renders the projected sculpture. No frontend build is required.
 
-- **CSS3** - High-contrast black & white styling
+## Dataset and model performance
 
-- **JavaScript** - Interactive features
+The supplied `data/anxiety_dataset.csv` has 11,000 rows, 18 inputs and a 1–10 anxiety target. Training uses demographics, lifestyle ratings, physical indicators and mental health history. Occupations follow the alphabetical order of the training label encoder.
 
-- **Google Fonts (Inter)** - Typography
+These figures come from [the bundled metadata](models/model_info.json). MAE is measured in score points. CV is mean R² across five training folds. None of these statistics establish clinical validity.
 
-  
-
-### ML Models
-
-- Random Forest Regressor ⭐ (Best: 77.64% R²)
-
-- Linear Regression
-
-- Support Vector Regressor (SVR)
-
-- XGBoost Regressor
-
-- Ridge Regression
-
-  
-
----
-
-  
-
-## 📊 Dataset Information
-
-  
-
-- **Source**: `data/anxiety_dataset.csv`
-
-- **Total Samples**: 11,000 individuals
-
-- **Features**: 18 input variables
-
-- **Target**: Anxiety Level (1-10 scale)
-
-  
-
-### Features Include:
-
-- Demographics (Age, Gender, City, Working Professional)
-
-- Lifestyle (Sleep Duration, Dietary Habits, Physical Activity)
-
-- Health (Chronic Illness, Medication)
-
-- Mental Health History (Family History, Trauma History)
-
-- Social Factors (Social Support, Peer Pressure)
-
-- Work/Study (Academic/Work Pressure, Study Satisfaction)
-
-- Personal Metrics (Stress Levels, Self-Esteem)
-
----
-  
-
-## 📈 Model Performance
-
-  
-
-| Model               | R² Score | MAE  | CV Score (Mean) |
-|----------------------|----------|------|-----------------|
-| **Random Forest** ⭐ | 0.7764   | 0.92 | 0.7751          |
-| XGBoost              | 0.7542   | 0.96 | 0.7531          |
-| Ridge Regression     | 0.6891   | 1.08 | 0.6885          |
-| Linear Regression    | 0.6889   | 1.08 | 0.6883          |
-| SVR                  | 0.6234   | 1.15 | 0.6218          |
-
-
-  
-
-*Cross-validation: 5-fold*
-
-  
-
----
-
-  
+| Model | Test R² | MAE | CV |
+|---|---:|---:|---:|
+| Random Forest | 0.7764 | 0.8212 | 0.761 |
+| XGBoost | 0.7647 | 0.8459 | 0.7454 |
+| Gradient Boosting | 0.7733 | 0.83 | 0.756 |
+| Support Vector Regression | 0.7258 | 0.8941 | 0.7079 |
+| Neural Network | 0.7241 | 0.9137 | 0.7212 |
 
 ## 🔧 Usage Guide
 
@@ -327,7 +182,7 @@ Intraspection/
 
 3. Fill in all 18 input fields (demographics, lifestyle, health)
 
-4. Click **Predict Anxiety Level**
+4. Click **Estimate score**
 
 5. View your predicted anxiety score and category
 
@@ -337,13 +192,13 @@ Intraspection/
 
 1. Navigate to **Disparity Calculator**
 
-2. **Phase 1**: Rate your current state across 15 dimensions (0-10)
+2. **Phase 1**: Rate your current state across 14 dimensions (1–7)
 
-3. Click **Continue to Desired State**
+3. Continue through all three current-state steps
 
 4. **Phase 2**: Rate your desired state for the same dimensions
 
-5. Click **Calculate Disparity**
+5. Click **Calculate disparity**
 
 6. View your disparity score and recommendations
 
@@ -355,11 +210,11 @@ Intraspection/
 
 2. Rate yourself on 60 personality traits (20 sets × 3 traits)
 
-3. Use sliders to indicate your trait levels (0-10)
+3. Use sliders to indicate your trait levels (1–9)
 
-4. Click ℹ️ next to any trait to learn more
+4. Click ↗ next to any trait to learn more
 
-5. Click **Generate Profile**
+5. Click **View profile**
 
 6. View your personality balance score and analysis
 
@@ -413,15 +268,10 @@ If you encounter any issues:
 
   
 
-1. Ensure all dependencies are installed: `pip install -r requirements.txt`
-
-2. Verify models are trained: Check `models/` directory for `.pkl` files
-
-3. Check Python version: Requires 3.8 or higher
-
-4. Review terminal output for error messages
-
-  
+1. Activate your virtual environment and install requirements.txt as shown above.
+2. Check that all five model files and model_info.json are present.
+3. Use Python 3.12 to reproduce the tested environment.
+4. Review terminal output for errors.
 
 ---
 
@@ -435,7 +285,7 @@ If you encounter any issues:
 
 - **ML Framework**: Scikit-learn & XGBoost
 
-- **Design Inspiration**: Professional corporate minimalism
+- **Design Inspiration**: Layered contours and scientific illustration
 
 - **Psychology Framework**: W.H. Sheldon personality traits
 
@@ -444,27 +294,10 @@ If you encounter any issues:
   
 ---
 
-## 🎯 Model Performance
-
-  
-
-After training, you'll get a comparison report. Typical performance:
-
-- **R² Scores**: 0.85 - 0.95 (excellent predictive accuracy)
-
-- **MAE**: 0.3 - 0.6 (low error rate)
-
-- **CV Scores**: Consistent across folds (reliable models)
-
-  
-
 ## 🔒 Privacy & Ethics
 
-  
-
-- All predictions are performed locally
-
-- No data is stored or transmitted externally
+- The browser sends answers to the Flask server on submission. The application has no answer database. Hosting infrastructure may log requests.
+- Only the theme preference is saved by the site in local storage. Google trait searches send the trait text to Google when opened.
 
 - For educational and research purposes only
 

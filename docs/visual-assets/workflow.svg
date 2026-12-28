@@ -1,0 +1,21 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 690" font-family="DM Sans,Arial,sans-serif" fill="#282421">
+<title>Intraspection assessment paths from browser to Flask and back</title>
+<rect width="1440" height="690" fill="#faf8f3"/>
+<text x="64" y="94" font-family="Newsreader,Georgia,serif" font-size="60">From reflection to results</text>
+<g font-size="18" letter-spacing="3" fill="#a7482c"><text x="64" y="176">BROWSER INPUT</text><text x="548" y="176">FLASK CALCULATION</text><text x="1032" y="176">RESULT VIEW</text></g>
+<g transform="translate(64 206)">
+<path d="M346 60h112l-10-9m10 9-10 9M830 60h112l-10-9m10 9-10 9" fill="none" stroke="#645e5a" stroke-width="2"/>
+<g transform="translate(0)"><rect width="344" height="120" rx="14" fill="#F6E5DB"/><text x="20" y="50" font-size="26">Anxiety prediction</text><text x="20" y="86" font-size="21" fill="#645e5a">18 values + model</text></g>
+<g transform="translate(484)"><rect width="344" height="120" rx="14" fill="#F6E5DB"/><text x="20" y="50" font-size="26">/api/predict</text><text x="20" y="86" font-size="21" fill="#645e5a">One of five regressors</text></g>
+<g transform="translate(968)"><rect width="344" height="120" rx="14" fill="#F6E5DB"/><text x="20" y="50" font-size="26">Score and range</text><text x="20" y="86" font-size="21" fill="#645e5a">Model estimate</text></g></g>
+<g transform="translate(64 352)">
+<path d="M346 60h112l-10-9m10 9-10 9M830 60h112l-10-9m10 9-10 9" fill="none" stroke="#645e5a" stroke-width="2"/>
+<g transform="translate(0)"><rect width="344" height="120" rx="14" fill="#E4EEE9"/><text x="20" y="50" font-size="26">Disparity calculator</text><text x="20" y="86" font-size="21" fill="#645e5a">14 pairs of ratings</text></g>
+<g transform="translate(484)"><rect width="344" height="120" rx="14" fill="#E4EEE9"/><text x="20" y="50" font-size="26">/api/disparity</text><text x="20" y="86" font-size="21" fill="#645e5a">Mean of signed gaps</text></g>
+<g transform="translate(968)"><rect width="344" height="120" rx="14" fill="#E4EEE9"/><text x="20" y="50" font-size="26">Area comparison</text><text x="20" y="86" font-size="21" fill="#645e5a">Current and desired scores</text></g></g>
+<g transform="translate(64 498)">
+<path d="M346 60h112l-10-9m10 9-10 9M830 60h112l-10-9m10 9-10 9" fill="none" stroke="#645e5a" stroke-width="2"/>
+<g transform="translate(0)"><rect width="344" height="120" rx="14" fill="#F4ECD9"/><text x="20" y="50" font-size="26">Psychological profiling</text><text x="20" y="86" font-size="21" fill="#645e5a">20 sets of three ratings</text></g>
+<g transform="translate(484)"><rect width="344" height="120" rx="14" fill="#F4ECD9"/><text x="20" y="50" font-size="26">/api/profiling</text><text x="20" y="86" font-size="21" fill="#645e5a">Totals by temperament</text></g>
+<g transform="translate(968)"><rect width="344" height="120" rx="14" fill="#F4ECD9"/><text x="20" y="50" font-size="26">Trait shares</text><text x="20" y="86" font-size="21" fill="#645e5a">Balance and interpretation</text></g></g>
+</svg>

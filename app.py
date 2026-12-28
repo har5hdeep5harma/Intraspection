@@ -42,7 +42,7 @@ except Exception as e:
 @app.route('/')
 def index():
     """Home page"""
-    return render_template('index.html')
+    return render_template('index.html', models=model_info)
 
 @app.route('/predict')
 def predict_page():

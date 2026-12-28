@@ -1,8 +1,8 @@
 Flask
 pandas
 numpy
-scikit-learn
-xgboost
+scikit-learn==1.7.2
+xgboost==3.0.5
 joblib
 gunicorn
 Werkzeug

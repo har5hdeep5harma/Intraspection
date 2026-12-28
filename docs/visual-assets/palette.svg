@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 210" font-family="DM Sans,Arial,sans-serif" font-size="24">
+<title>Intraspection light palette</title>
+<g transform="translate(0)" fill="#282421"><rect width="200" height="210" fill="#FAF8F3"/><text x="22" y="135">Paper</text><text x="22" y="175">#FAF8F3</text></g>
+<g transform="translate(200)" fill="white"><rect width="200" height="210" fill="#282421"/><text x="22" y="135">Ink</text><text x="22" y="175">#282421</text></g>
+<g transform="translate(400)" fill="white"><rect width="200" height="210" fill="#A7482C"/><text x="22" y="135">Clay</text><text x="22" y="175">#A7482C</text></g>
+<g transform="translate(600)" fill="#282421"><rect width="200" height="210" fill="#F6E5DB"/><text x="22" y="135">Blush</text><text x="22" y="175">#F6E5DB</text></g>
+<g transform="translate(800)" fill="#282421"><rect width="200" height="210" fill="#E4EEE9"/><text x="22" y="135">Sage</text><text x="22" y="175">#E4EEE9</text></g>
+<g transform="translate(1000)" fill="#282421"><rect width="200" height="210" fill="#F4ECD9"/><text x="22" y="135">Sand</text><text x="22" y="175">#F4ECD9</text></g>
+</svg>

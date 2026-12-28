@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% macro slider(key,label,min,max,value,step=1,hint='',lookup=false) %}
+<div class="slider">
+<div><label for="{{ key }}">{{ label }}</label>
+{% if lookup %}<a href="https://www.google.com/search?q={{ label|urlencode }}+meaning" target="_blank" rel="noreferrer" aria-label="Search Google for {{ label }} meaning in a new tab" title="Search meaning on Google">↗</a>{% endif %}
+<output for="{{ key }}">{{ value }}</output></div>
+<input type="range" id="{{ key }}" name="{{ key }}" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ value }}">
+<small><span>{{ min }}</span>{{ hint }}<span>{{ max }}</span></small>
+</div>
+{% endmacro %}
+{% block main %}
+<div class="work {{ tool }}">
+<aside>
+{% if tool == 'predict' %}
+<a class="back" href="/">← Home</a>
+{% else %}
+<a class="back" href="/#assessments">← All assessments</a>
+{% endif %}
+<img src="/static/{{ tool }}.svg" width="93" height="93" alt="">
+<h1>{{ title }}</h1>
+<p>{{ intro }}</p>
+<details><summary>Method &amp; limitations</summary>{% block method %}{% endblock %}</details>
+<p class="notice">Answers go to this app’s server when you submit. You can use example values. Results are educational only.</p>
+</aside>
+<div class="paper" tabindex="-1">
+<form method="post" action="/api/{{ tool }}" id="{{ tool }}">
+<div class="progress"><span class="kicker" role="status"></span><progress aria-label="{{ title }} progress"></progress></div>
+{% block steps %}{% endblock %}
+<p role="alert"></p>
+<div class="actions"><button type="button" id="prev">← Back</button><button class="primary" type="submit">Continue</button></div>
+</form>
+<section id="results" hidden>
+<div class="kicker">Your results</div>
+<div id="report"></div>
+<p class="notice">Use this as a prompt for reflection. For diagnosis or treatment, consult a qualified healthcare professional.</p>
+<div class="actions"><button class="primary" id="edit">Review answers</button><button id="reset">Start over</button></div>
+</section>
+</div></div>
+<noscript>Enable JavaScript to move between steps and calculate your results.</noscript>
+<script defer src="/static/js/predict.js"></script>
+{% endblock %}

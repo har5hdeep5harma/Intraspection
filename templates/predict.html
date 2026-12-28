@@ -1,222 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anxiety Level Prediction</title>
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
-<body>
-    <header>
-        <nav>
-            <a href="/" class="logo">
-                Intraspection
-            </a>
-            <ul class="nav-links">
-                <li><a href="/">Home</a></li>
-                <li><a href="/predict">Anxiety Prediction</a></li>
-                <li><a href="/disparity">Disparity Calculator</a></li>
-                <li><a href="/profiling">Psychological Profiling</a></li>
-            </ul>
-        </nav>
-    </header>
-
-    <div class="container">
-        <div class="hero" style="padding: 2rem 0;">
-            <h1 style="font-size: 2.5rem;">Anxiety Prediction with Machine Learning</h1>
-            <p>Select a model and enter your information to predict anxiety levels</p>
-        </div>
-
-        <!-- Model Selection -->
-        <div class="form-section">
-            <h2 style="margin-bottom: 1.5rem;">Step 1: Choose Your Model</h2>
-            <div class="model-grid" id="modelGrid">
-                {% for key, info in models.items() %}
-                <div class="model-card" data-model="{{ key }}">
-                    <h3>{{ info.name }}</h3>
-                    <p>{{ info.description }}</p>
-                    <div class="model-stats">
-                        <div class="stat">
-                            <span class="stat-label">Accuracy (R²)</span>
-                            <span class="stat-value">{{ info.test_r2 }}</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">MAE</span>
-                            <span class="stat-value">{{ info.mae }}</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">CV Score</span>
-                            <span class="stat-value">{{ info.cv_score }}</span>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- Input Form -->
-        <div class="form-section">
-            <h2 style="margin-bottom: 1.5rem;">Step 2: Enter Your Information</h2>
-            <form id="predictionForm">
-                <input type="hidden" id="selectedModel" name="model" value="random_forest">
-                
-                <h3 style="margin-bottom: 1rem; color: var(--primary);">Demographics</h3>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="age">Age</label>
-                        <input type="number" id="age" name="age" min="18" max="100" value="30" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="gender">Gender</label>
-                        <select id="gender" name="gender" required>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="occupation">Occupation</label>
-                        <select id="occupation" name="occupation" required>
-                            <option value="0">Student</option>
-                            <option value="1">Teacher</option>
-                            <option value="2">Engineer</option>
-                            <option value="3">Doctor</option>
-                            <option value="4">Nurse</option>
-                            <option value="5">Artist</option>
-                            <option value="6">Musician</option>
-                            <option value="7">Lawyer</option>
-                            <option value="8">Scientist</option>
-                            <option value="9">Chef</option>
-                            <option value="10">Athlete</option>
-                            <option value="11">Freelancer</option>
-                            <option value="12">Other</option>
-                        </select>
-                    </div>
-                </div>
-
-                <h3 style="margin: 2rem 0 1rem; color: var(--primary);">Lifestyle Factors</h3>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="sleep_hours">Sleep Hours per Night <span class="range-value" id="sleepValue">7.0</span></label>
-                        <input type="range" id="sleep_hours" name="sleep_hours" min="2" max="12" step="0.1" value="7" oninput="updateRangeValue('sleep', this.value)">
-                    </div>
-                    <div class="form-group">
-                        <label for="physical_activity">Physical Activity (hrs/week) <span class="range-value" id="activityValue">3.0</span></label>
-                        <input type="range" id="physical_activity" name="physical_activity" min="0" max="20" step="0.1" value="3" oninput="updateRangeValue('activity', this.value)">
-                    </div>
-                    <div class="form-group">
-                        <label for="caffeine_intake">Caffeine Intake (mg/day) <span class="range-value" id="caffeineValue">200</span></label>
-                        <input type="range" id="caffeine_intake" name="caffeine_intake" min="0" max="800" step="10" value="200" oninput="updateRangeValue('caffeine', this.value)">
-                    </div>
-                    <div class="form-group">
-                        <label for="alcohol_consumption">Alcohol (drinks/week) <span class="range-value" id="alcoholValue">2</span></label>
-                        <input type="range" id="alcohol_consumption" name="alcohol_consumption" min="0" max="20" step="1" value="2" oninput="updateRangeValue('alcohol', this.value)">
-                    </div>
-                    <div class="form-group">
-                        <label for="smoking">Smoking</label>
-                        <select id="smoking" name="smoking" required>
-                            <option value="No">No</option>
-                            <option value="Yes">Yes</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="diet_quality">Diet Quality (1-10) <span class="range-value" id="dietValue">5</span></label>
-                        <input type="range" id="diet_quality" name="diet_quality" min="1" max="10" step="1" value="5" oninput="updateRangeValue('diet', this.value)">
-                    </div>
-                </div>
-
-                <h3 style="margin: 2rem 0 1rem; color: var(--primary);">Health Indicators</h3>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="heart_rate">Heart Rate (bpm) <span class="range-value" id="heartValue">75</span></label>
-                        <input type="range" id="heart_rate" name="heart_rate" min="50" max="150" step="1" value="75" oninput="updateRangeValue('heart', this.value)">
-                    </div>
-                    <div class="form-group">
-                        <label for="breathing_rate">Breathing Rate (breaths/min) <span class="range-value" id="breathingValue">16</span></label>
-                        <input type="range" id="breathing_rate" name="breathing_rate" min="10" max="30" step="1" value="16" oninput="updateRangeValue('breathing', this.value)">
-                    </div>
-                    <div class="form-group">
-                        <label for="stress_level">Stress Level (1-10) <span class="range-value" id="stressValue">5</span></label>
-                        <input type="range" id="stress_level" name="stress_level" min="1" max="10" step="1" value="5" oninput="updateRangeValue('stress', this.value)">
-                    </div>
-                    <div class="form-group">
-                        <label for="sweating_level">Sweating Level (1-5) <span class="range-value" id="sweatingValue">2</span></label>
-                        <input type="range" id="sweating_level" name="sweating_level" min="1" max="5" step="1" value="2" oninput="updateRangeValue('sweating', this.value)">
-                    </div>
-                    <div class="form-group">
-                        <label for="dizziness">Dizziness</label>
-                        <select id="dizziness" name="dizziness" required>
-                            <option value="No">No</option>
-                            <option value="Yes">Yes</option>
-                        </select>
-                    </div>
-                </div>
-
-                <h3 style="margin: 2rem 0 1rem; color: var(--primary);">Mental Health History</h3>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="family_history">Family History of Anxiety</label>
-                        <select id="family_history" name="family_history" required>
-                            <option value="No">No</option>
-                            <option value="Yes">Yes</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="medication">Currently on Medication</label>
-                        <select id="medication" name="medication" required>
-                            <option value="No">No</option>
-                            <option value="Yes">Yes</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="therapy_sessions">Therapy Sessions (per month) <span class="range-value" id="therapyValue">0</span></label>
-                        <input type="range" id="therapy_sessions" name="therapy_sessions" min="0" max="12" step="1" value="0" oninput="updateRangeValue('therapy', this.value)">
-                    </div>
-                    <div class="form-group">
-                        <label for="recent_life_event">Recent Major Life Event</label>
-                        <select id="recent_life_event" name="recent_life_event" required>
-                            <option value="No">No</option>
-                            <option value="Yes">Yes</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div style="text-align: center; margin-top: 2rem;">
-                    <button type="submit" class="btn btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem;">
-                        Predict Anxiety Level
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <!-- Results Section -->
-        <div id="resultsSection" class="result-section hidden">
-            <h2>Prediction Results</h2>
-            <div class="result-value" id="predictionValue">-</div>
-            <div class="result-category" id="categoryBadge">-</div>
-            <p class="result-description" id="resultDescription">-</p>
-            <div style="margin-top: 1.5rem; color: var(--gray);">
-                <p><strong>Model Used:</strong> <span id="modelUsed">-</span></p>
-                <p id="confidenceInfo" class="hidden"><strong>Confidence:</strong> <span id="confidenceValue">-</span>%</p>
-            </div>
-        </div>
-
-        <!-- Loading Spinner -->
-        <div id="loadingSpinner" class="hidden">
-            <div class="spinner"></div>
-            <p style="text-align: center; color: var(--gray); margin-top: 1rem;">Analyzing your data...</p>
-        </div>
-    </div>
-
-    <footer>
-        <p>&copy; 2025 अंतर्दृष्टि | For educational and research purposes</p>
-        <p style="margin-top: 0.5rem; font-size: 0.9rem;">
-            This tool is designed to support awareness and understanding. Always consult healthcare professionals for diagnosis and treatment.
-        </p>
-    </footer>
-
-    <script src="{{ url_for('static', filename='js/predict.js') }}"></script>
-</body>
-</html>
+{% extends 'assessment.html' %}
+{% set title='Anxiety prediction' %}
+{% set tool='predict' %}
+{% set intro='Choose a machine learning model and review 18 inputs to estimate an anxiety score on a 1–10 scale.' %}
+{% block method %}
+<p>These regressors were trained on the <a href="https://www.kaggle.com/datasets/natezhang123/social-anxiety-dataset" rel="noreferrer">Social Anxiety Dataset</a>. Their estimates may fall outside the training scale. This is not a clinical test.</p>
+{% endblock %}
+{% macro select(key,name,options=['No','Yes']) %}
+<label>{{ name }}<select name="{{ key }}" id="{{ key }}">{% for option in options %}<option value="{{ loop.index0 if key=='occupation_encoded' else option }}" {% if option=='Student' %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+{% endmacro %}
+{% block steps %}
+<section>
+<h2>Choose a model</h2>
+<p>Compare five regression models trained on the same dataset. These metrics describe performance across examples, not the certainty of an individual prediction.</p>
+{% set selected = request.args.get('model') %}
+{% for key,info in models.items() %}
+<label class="model">
+<input type="radio" name="model" value="{{ key }}" required {% if key == selected or (loop.first and selected not in models) %}checked{% endif %}>
+<span>{{ info.name }}<small>Test R² {{ info.test_r2 }} · MAE {{ info.mae }} · CV {{ info.cv_score }}</small></span>
+</label>
+{% else %}<p>Models are unavailable. Try again later.</p>{% endfor %}
+<details><summary>Understanding the metrics</summary>
+<p>Test R² measures explained variation on held-out data. CV is mean R² over five cross-validation folds. Higher values are better for both. Mean absolute error (MAE) measures the average miss in score points, so lower is better.</p>
+{% for info in models.values() %}<p><b>{{ info.name }}</b> {{ info.description }}</p>{% endfor %}</details>
+</section>
+<section hidden><h2>About you</h2>
+<p>Review these starting values or use them as an example.</p>
+<label>Age<input type="number" id="age" name="age" min="18" max="100" value="30" required></label>
+{{ select('gender','Gender',['Male','Female','Other']) }}
+{# Match train_models.py's alphabetical LabelEncoder order. #}
+{{ select('occupation_encoded','Occupation',['Artist','Athlete','Chef','Doctor','Engineer','Freelancer','Lawyer','Musician','Nurse','Other','Scientist','Student','Teacher']) }}
+</section>
+<section hidden><h2>Daily habits</h2>
+{{ slider('sleep_hours','Sleep per night (hours)',2,12,7,0.1) }}
+{{ slider('physical_activity','Physical activity (hours/week)',0,20,3,0.1) }}
+{{ slider('caffeine_intake','Caffeine (mg/day)',0,800,200,10) }}
+{{ slider('alcohol_consumption','Alcohol (drinks/week)',0,20,2) }}
+{{ select('smoking','Smoking') }}
+{{ slider('diet_quality','Diet quality',1,10,5) }}
+</section>
+<section hidden><h2>Health indicators</h2>
+{{ slider('heart_rate','Heart rate (beats/min)',50,150,75) }}
+{{ slider('breathing_rate','Breathing rate (breaths/min)',10,30,16) }}
+{{ slider('stress_level','Stress level',1,10,5) }}
+{{ slider('sweating_level','Sweating level',1,5,2) }}
+{{ select('dizziness','Dizziness') }}
+</section>
+<section hidden><h2>Health history</h2>
+{{ select('family_history','Family history of anxiety') }}
+{{ select('medication','Currently on medication') }}
+{{ slider('therapy_sessions','Therapy sessions per month',0,12,0) }}
+{{ select('recent_life_event','Recent major life event') }}
+</section>
+{% endblock %}
